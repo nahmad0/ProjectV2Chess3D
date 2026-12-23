@@ -1,0 +1,78 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gambitchess
+  namespace: gambitchess
+  labels:
+    app.kubernetes.io/name: gambitchess
+spec:
+  # SQLite and authoritative clocks require one writer. See README-K8S.md.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: gambitchess
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: gambitchess
+    spec:
+      terminationGracePeriodSeconds: 15
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      volumes:
+        - name: rooms
+          persistentVolumeClaim:
+            claimName: gambitchess-rooms
+      containers:
+        - name: gambitchess
+          # Replace with your container registry image, e.g. ghcr.io/<user>/gambitchess:latest
+          image: YOUR_REGISTRY/gambitchess:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: PORT
+              value: "8080"
+            - name: ROOM_TTL_MINUTES
+              value: "10080"
+            - name: ROOM_FILE
+              value: /data/rooms.json
+            - name: ROOM_DB
+              value: /data/rooms.sqlite
+            - name: MAX_ROOMS
+              value: "500"
+          volumeMounts:
+            - name: rooms
+              mountPath: /data
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 384Mi
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+            timeoutSeconds: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]

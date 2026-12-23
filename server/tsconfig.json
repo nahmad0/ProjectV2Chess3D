@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "outDir": "../dist-server",
+    "rootDir": "..",
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "sourceMap": false
+  },
+  "include": [
+    "./**/*.ts",
+    "../src/types/chess.ts",
+    "../src/types/protocol.ts",
+    "../src/gambits/gambitCatalog.ts",
+    "../src/gambits/gambitMatcher.ts"
+  ],
+  "exclude": ["./**/*.test.ts", "../src/**/*.test.ts"]
+}

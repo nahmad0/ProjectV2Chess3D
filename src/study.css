@@ -1,0 +1,6 @@
+details.study[open]{max-height:min(46vh,440px);overflow:auto;scrollbar-width:thin}
+details.study[open] summary{position:sticky;top:-14px;background:#19191c;padding:8px 0}
+.lesson-guide{font-size:12px;line-height:1.45;margin-top:6px;color:#e3ddd1}
+.lesson-guide summary,.lesson-guide a{color:#e4c992;cursor:pointer}
+.lesson-guide a{text-decoration:underline}
+.lesson-guide p{margin:7px 0}

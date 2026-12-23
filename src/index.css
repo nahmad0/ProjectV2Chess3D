@@ -1,0 +1,364 @@
+@import "tailwindcss";
+
+:root {
+  --bg-shell: #302e2b;
+  --bg-sidebar: #262421;
+  --bg-panel: #262421;
+  --bg-elevated: #312e2b;
+  --bg-hover: #3c3a37;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --accent-green: #81b64c;
+  --accent-green-hover: #95cb5e;
+  --accent-green-dark: #5d8a31;
+  --text-primary: #ffffff;
+  --text-secondary: #bababa;
+  --text-muted: #989795;
+
+  /* Default Chess.com green board theme */
+  --sq-light: #ebecd0;
+  --sq-dark: #739552;
+  --sq-highlight-light: #f5f682;
+  --sq-highlight-dark: #b9ca43;
+  --sq-selected-light: #f6f669;
+  --sq-selected-dark: #baca2b;
+}
+
+[data-board-theme="green"] {
+  --sq-light: #ebecd0;
+  --sq-dark: #739552;
+  --sq-highlight-light: #f5f682;
+  --sq-highlight-dark: #b9ca43;
+  --sq-selected-light: #f6f669;
+  --sq-selected-dark: #baca2b;
+}
+
+[data-board-theme="wood"] {
+  --sq-light: #f0d9b5;
+  --sq-dark: #b58863;
+  --sq-highlight-light: #cdd16a;
+  --sq-highlight-dark: #aaa23a;
+  --sq-selected-light: #f7ec74;
+  --sq-selected-dark: #d1b842;
+}
+
+[data-board-theme="ice"] {
+  --sq-light: #eaf0f6;
+  --sq-dark: #6f94b6;
+  --sq-highlight-light: #a6d5fa;
+  --sq-highlight-dark: #559ad6;
+  --sq-selected-light: #b9e2ff;
+  --sq-selected-dark: #4f94d4;
+}
+
+[data-board-theme="slate"] {
+  --sq-light: #d1d5db;
+  --sq-dark: #4b5563;
+  --sq-highlight-light: #fde68a;
+  --sq-highlight-dark: #a38f3a;
+  --sq-selected-light: #fef08a;
+  --sq-selected-dark: #b59f3b;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background-color: var(--bg-shell);
+  color: var(--text-primary);
+}
+
+/* Custom subtle scrollbars matching Chess.com */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+/* Board shake animations triggered by gambit VFX */
+@keyframes shake-light {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-2px, 1px, 0); }
+  40% { transform: translate3d(2px, -1px, 0); }
+  60% { transform: translate3d(-1px, -1px, 0); }
+  80% { transform: translate3d(1px, 1px, 0); }
+}
+
+@keyframes shake-medium {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  12% { transform: translate3d(-4px, 2px, 0) rotate(-0.3deg); }
+  25% { transform: translate3d(4px, -3px, 0) rotate(0.3deg); }
+  38% { transform: translate3d(-3px, -2px, 0) rotate(-0.2deg); }
+  52% { transform: translate3d(3px, 2px, 0) rotate(0.2deg); }
+  66% { transform: translate3d(-2px, 1px, 0); }
+  82% { transform: translate3d(2px, -1px, 0); }
+}
+
+@keyframes shake-heavy {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  10% { transform: translate3d(-7px, 4px, 0) rotate(-0.7deg); }
+  20% { transform: translate3d(7px, -4px, 0) rotate(0.7deg); }
+  32% { transform: translate3d(-5px, -3px, 0) rotate(-0.5deg); }
+  44% { transform: translate3d(5px, 3px, 0) rotate(0.4deg); }
+  58% { transform: translate3d(-3px, 2px, 0) rotate(-0.2deg); }
+  72% { transform: translate3d(3px, -2px, 0); }
+  86% { transform: translate3d(-1px, 1px, 0); }
+}
+
+.board-shake-light {
+  animation: shake-light 280ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+.board-shake-medium {
+  animation: shake-medium 420ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+.board-shake-heavy {
+  animation: shake-heavy 560ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+}
+
+/* Dramatic camera zoom-punch on gambits, big captures, and checkmate */
+@keyframes camera-punch {
+  0% { transform: scale(1) translate3d(0, 0, 0); }
+  12% { transform: scale(1.045) translate3d(-4px, 2px, 0); }
+  26% { transform: scale(1.028) translate3d(4px, -3px, 0); }
+  44% { transform: scale(1.018) translate3d(-2px, 1px, 0); }
+  66% { transform: scale(1.008) translate3d(2px, -1px, 0); }
+  100% { transform: scale(1) translate3d(0, 0, 0); }
+}
+
+.board-camera-punch {
+  animation: camera-punch 620ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Dramatic piece impact slam on gambit, capture, check, or castling */
+@keyframes piece-slam {
+  0% { transform: scale(1); filter: brightness(1); }
+  28% { transform: scale(1.36); filter: brightness(1.45) drop-shadow(0 8px 16px rgba(255, 255, 255, 0.55)); }
+  60% { transform: scale(0.92); filter: brightness(1.15); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+
+.piece-slam-inner {
+  animation: piece-slam 380ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Fullscreen / board-wide cinematic letterbox bars */
+@keyframes letterbox-top-in {
+  0% { transform: translateY(-100%); opacity: 0; }
+  10% { transform: translateY(0%); opacity: 1; }
+  82% { transform: translateY(0%); opacity: 1; }
+  100% { transform: translateY(-100%); opacity: 0; }
+}
+
+@keyframes letterbox-bottom-in {
+  0% { transform: translateY(100%); opacity: 0; }
+  10% { transform: translateY(0%); opacity: 1; }
+  82% { transform: translateY(0%); opacity: 1; }
+  100% { transform: translateY(100%); opacity: 0; }
+}
+
+.cutscene-letterbox-top {
+  animation: letterbox-top-in var(--cutscene-duration, 2800ms) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.cutscene-letterbox-bottom {
+  animation: letterbox-bottom-in var(--cutscene-duration, 2800ms) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes cutscene-vignette {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  76% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.cutscene-vignette {
+  animation: cutscene-vignette var(--cutscene-duration, 2800ms) ease-out forwards;
+}
+
+@keyframes impact-flash {
+  0% { opacity: 0.72; }
+  100% { opacity: 0; }
+}
+
+.cutscene-flash {
+  animation: impact-flash 260ms ease-out forwards;
+}
+
+/* Theatrical slanted title slam */
+@keyframes title-slam {
+  0% {
+    opacity: 0;
+    transform: scale(1.75) skewX(-8deg) translateY(-10px);
+    letter-spacing: 0.22em;
+    filter: blur(8px);
+  }
+  12% {
+    opacity: 1;
+    transform: scale(0.96) skewX(-8deg) translateY(0);
+    letter-spacing: 0.04em;
+    filter: blur(0);
+  }
+  18% {
+    opacity: 1;
+    transform: scale(1.03) skewX(-8deg);
+  }
+  26% {
+    opacity: 1;
+    transform: scale(1) skewX(-8deg);
+  }
+  82% {
+    opacity: 1;
+    transform: scale(1.02) skewX(-8deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.12) skewX(-8deg) translateY(-8px);
+    filter: none;
+  }
+}
+
+.cutscene-title-slam {
+  animation: title-slam var(--cutscene-duration, 2800ms) cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes stamp-slam {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(2.4) rotate(-18deg);
+  }
+  14% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.94) rotate(-10deg);
+  }
+  22% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.02) rotate(-10deg);
+  }
+  78% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1) rotate(-10deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.18) rotate(-10deg);
+  }
+}
+
+.cutscene-stamp-slam {
+  animation: stamp-slam 1900ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes light-sweep {
+  0% { transform: translateX(-140%) skewX(-22deg); opacity: 0; }
+  20% { opacity: 0.7; }
+  55% { transform: translateX(180%) skewX(-22deg); opacity: 0.7; }
+  100% { transform: translateX(180%) skewX(-22deg); opacity: 0; }
+}
+
+.cutscene-light-sweep {
+  animation: light-sweep 1100ms ease-out 180ms forwards;
+}
+
+@keyframes checkmate-dramatic {
+  0% { opacity: 0; transform: scale(1.6); letter-spacing: 0.3em; }
+  18% { opacity: 1; transform: scale(0.96); letter-spacing: 0.1em; }
+  30% { opacity: 1; transform: scale(1); letter-spacing: 0.12em; }
+  85% { opacity: 1; transform: scale(1.02); }
+  100% { opacity: 0; transform: scale(1.08); }
+}
+
+.checkmate-dramatic-text {
+  animation: checkmate-dramatic 1600ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Gambit banner slide-in and exit */
+@keyframes gambit-banner-in {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -22px) scale(0.92);
+  }
+  12% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1.02);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  84% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -14px) scale(0.96);
+  }
+}
+
+.gambit-banner-animate {
+  animation: gambit-banner-in var(--banner-duration, 3100ms) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes check-pulse {
+  0%, 100% {
+    box-shadow: inset 0 0 18px 4px rgba(220, 38, 38, 0.72);
+  }
+  50% {
+    box-shadow: inset 0 0 28px 10px rgba(239, 68, 68, 0.95);
+  }
+}
+
+.check-square-pulse {
+  animation: check-pulse 900ms ease-in-out infinite;
+}
+
+@keyframes pop-in {
+  0% { opacity: 0; transform: scale(0.88); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.animate-pop-in {
+  animation: pop-in 180ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes fade-in {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+.animate-fade-in {
+  animation: fade-in 200ms ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board-shake-light,
+  .board-shake-medium,
+  .board-shake-heavy,
+  .check-square-pulse {
+    animation: none !important;
+  }
+}
+
+.chess-3d-btn {
+  box-shadow: 0 4px 0 var(--accent-green-dark);
+  transition: transform 80ms ease, box-shadow 80ms ease, background-color 120ms ease;
+}
+.chess-3d-btn:hover:not(:disabled) {
+  background-color: var(--accent-green-hover);
+}
+.chess-3d-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--accent-green-dark);
+}
+
